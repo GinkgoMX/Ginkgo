@@ -1,29 +1,10 @@
-import { Cormorant_Garamond, Montserrat, Poppins } from "next/font/google";
 import "./globals.css";
 import Analytics from "@/components/Analytics";
 import RevealObserver from "@/components/RevealObserver";
-
-const montserrat = Montserrat({
-  subsets: ["latin"],
-  variable: "--font-heading",
-  weight: ["500", "600", "700"],
-});
-
-const poppins = Poppins({
-  subsets: ["latin"],
-  variable: "--font-body",
-  weight: ["400", "500", "600"],
-});
-
-// Display face for large public headlines only (font-display). Montserrat
-// stays the brand's UI/label face and Poppins the body face; the admin panel
-// never uses the display face.
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  variable: "--font-display-face",
-  weight: ["500", "600"],
-  style: ["normal", "italic"],
-});
+// All typefaces live in lib/fonts.js: the three original faces (Montserrat
+// UI, Poppins body, Cormorant display) plus those of the typography presets
+// (lib/typography.js), which are only downloaded when a preset uses them.
+import { fontVariableClasses } from "@/lib/fonts";
 
 export const metadata = {
   metadataBase: new URL("https://ginkgomx.com"),
@@ -37,7 +18,7 @@ export default function RootLayout({ children }) {
   return (
     // suppressHydrationWarning: the inline script below adds the "js" class
     // before React hydrates, which would otherwise be reported as a mismatch.
-    <html className={`${cormorant.variable} ${montserrat.variable} ${poppins.variable}`} suppressHydrationWarning>
+    <html className={fontVariableClasses} suppressHydrationWarning>
       <body>
         {/* Scroll-reveal styles only apply under html.js, so if scripts never
             run nothing is left hidden. */}

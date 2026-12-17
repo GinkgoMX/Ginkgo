@@ -56,6 +56,45 @@ body {
   text-wrap: balance;
 }
 
+/* Typography presets — chosen in the CRM (Configuración → Apariencia) and
+   defined in lib/typography.js. The public layouts wrap the site in
+   <div class="contents" data-typography="…" style="--font-display:…">, which
+   re-points the three font roles and sets the tokens below. With the
+   original typography there is no wrapper at all, so none of this applies.
+   Only typographic properties appear here: never colour, spacing or layout.
+   These rules sit outside Tailwind's layers on purpose, so they win over the
+   per-element font utilities they adjust. */
+[data-typography] {
+  font-family: var(--font-sans);
+  /* Renders the face at a set factor of the requested size (see FACES in
+     lib/typography.js), so a wider face can't push text out of its box. */
+  font-size-adjust: var(--type-body-adjust);
+}
+[data-typography] .font-serif {
+  font-size-adjust: var(--type-ui-adjust);
+}
+[data-typography] .font-display {
+  font-size-adjust: var(--type-display-adjust);
+}
+[data-typography] .font-display.italic {
+  font-style: var(--type-display-italic);
+}
+[data-typography] h1.font-display {
+  font-weight: var(--type-h1-weight);
+  letter-spacing: var(--type-h1-tracking);
+  line-height: var(--type-h1-leading);
+}
+[data-typography] h2.font-display {
+  font-weight: var(--type-h2-weight);
+  letter-spacing: var(--type-h2-tracking);
+  line-height: var(--type-h2-leading);
+}
+[data-typography] h3.font-display {
+  font-weight: var(--type-h3-weight);
+  letter-spacing: var(--type-h3-tracking);
+  line-height: var(--type-h3-leading);
+}
+
 /* Body paragraphs avoid one-word last lines. pre-line keeps the line breaks
    admins type into the CRM's text boxes (otherwise the browser folds them into
    spaces and a formatted description reaches the site as one run-on block);

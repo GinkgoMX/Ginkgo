@@ -5,6 +5,11 @@ import LeadModal from "@/components/LeadModal";
 import { getContactSettings } from "@/lib/siteSettings";
 import { getSiteText } from "@/lib/siteContent";
 import SetHtmlLang from "@/components/SetHtmlLang";
+import TypographyScope from "@/components/TypographyScope";
+
+// Re-render at least hourly, so a seasonal typography change (Configuración →
+// Apariencia) reaches pages that are otherwise fully static.
+export const revalidate = 3600;
 
 export const metadata = {
   title: {
@@ -30,13 +35,13 @@ export default async function LayoutES({ children }) {
   const t = await getSiteText();
 
   return (
-    <>
+    <TypographyScope>
       <SetHtmlLang lang="es" />
       <NavbarES />
       {children}
       <FooterES />
       <FixedCTA whatsappNumber={whatsappNumber} />
       <LeadModal locale="es" title={t("home.hero.formTitle", "es")} subtitle={t("home.hero.formText", "es")} />
-    </>
+    </TypographyScope>
   );
 }

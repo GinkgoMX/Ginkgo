@@ -3,6 +3,7 @@ import { auth0 } from "@/lib/auth0";
 import { getRole, ROLES } from "@/lib/auth/roles";
 import { getContactSettings } from "@/lib/siteSettings";
 import SettingsForm from "@/components/admin/SettingsForm";
+import SettingsTabs from "@/components/admin/SettingsTabs";
 
 export const metadata = { title: "Configuración" };
 
@@ -21,6 +22,7 @@ export default async function ConfiguracionPage() {
         Datos de contacto que se muestran en todo el sitio (pie de página, página de contacto, botón
         flotante de WhatsApp) y correo donde llegan los avisos de nuevos leads.
       </p>
+      <SettingsTabs />
       <SettingsForm
         initialValues={{
           whatsappNumber: s.whatsappNumber,

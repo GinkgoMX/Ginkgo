@@ -19,7 +19,13 @@ export async function PUT(request) {
     return NextResponse.json({ error: error.message || "Datos inválidos." }, { status: error.status || 400 });
   }
 
-  await sanityWriteClient.createOrReplace({ _id: SETTINGS_DOC_ID, _type: "siteSettings", ...fields });
+  // Patch, not createOrReplace: the same document also holds the typography
+  // settings (Configuración → Apariencia), which this form must not erase.
+  await sanityWriteClient
+    .transaction()
+    .createIfNotExists({ _id: SETTINGS_DOC_ID, _type: "siteSettings" })
+    .patch(SETTINGS_DOC_ID, (p) => p.set(fields))
+    .commit();
 
   await logActivity(auth.session, "update", { type: "siteSettings", id: SETTINGS_DOC_ID, label: "Configuración" });
   // Contact details appear in the footer/floating button of every page.
