@@ -5,6 +5,7 @@ import { APIProvider, Map as GoogleMap, Marker, InfoWindow } from "@vis.gl/react
 import { buildWhatsappUrl } from "@/lib/whatsapp";
 import { MEXICO_CENTER, APPROX_RADIUS_M } from "@/lib/maps";
 import ApproxCircle from "./ApproxCircle";
+import { firstParagraph } from "@/lib/text";
 
 const COPY = {
   es: {
@@ -141,7 +142,7 @@ export default function PublicPropertyMap({ properties, locale = "es", whatsappN
                     <p className="text-xs italic text-muted">{t.approximate}</p>
                   )}
                   {selected[briefKey] && (
-                    <p className="mt-2 text-xs text-ink">{selected[briefKey]}</p>
+                    <p className="mt-2 text-xs text-ink">{firstParagraph(selected[briefKey])}</p>
                   )}
                   <div className="mt-3 flex flex-col gap-2">
                     <a

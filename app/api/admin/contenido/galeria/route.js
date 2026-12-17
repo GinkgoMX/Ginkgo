@@ -5,6 +5,7 @@ import { ROLES } from "@/lib/auth/roles";
 import { logActivity } from "@/lib/activityLog";
 import { sanityWriteClient } from "@/lib/sanity/writeClient";
 import { CONTENT_DOC_ID } from "@/lib/siteContent";
+import { imageFromFormValue } from "@/lib/sanity/imageFields";
 
 const MAX_ITEMS = 6;
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
@@ -16,9 +17,11 @@ function badRequest(message) {
 
 // Saves the whole homepage "Comunidad" gallery in one go, in display order.
 // multipart/form-data:
-//   items         JSON [{ key, altEs, altEn, link }] — the final list, in order
-//   file_<key>    an image for that item (required for new items; replaces
-//                 the current image for existing ones)
+//   items         JSON [{ key, altEs, altEn, link, assetId? }] — the final
+//                 list, in order. assetId is a photo already uploaded through
+//                 /api/admin/uploads (required for new items; replaces the
+//                 current image for existing ones).
+//   file_<key>    legacy alternative to assetId: the image file itself
 // Items left out of `items` are removed from the gallery.
 export async function PUT(request) {
   const auth = await requireApiRole([ROLES.ADMIN, ROLES.ASSISTANT]);
@@ -55,9 +58,12 @@ export async function PUT(request) {
       }
       if (url.protocol !== "https:") return badRequest(`Imagen ${position}: el enlace debe empezar con https://`);
     }
+    if (item.assetId != null && typeof item.assetId !== "string") return badRequest("Datos inválidos.");
     const file = formData.get(`file_${item.key}`);
     const hasFile = file instanceof File && file.size > 0;
-    if (hasFile) {
+    if (item.assetId) {
+      // validated (and turned into a reference) below
+    } else if (hasFile) {
       if (!file.type.startsWith("image/")) return badRequest(`Imagen ${position}: el archivo no es una imagen.`);
       if (file.size > MAX_FILE_BYTES) return badRequest(`Imagen ${position}: el archivo pesa más de 10 MB.`);
     } else if (!currentByKey[item.key]?.image?.asset) {
@@ -67,11 +73,11 @@ export async function PUT(request) {
 
   const gallery = [];
   for (const item of items) {
-    const file = formData.get(`file_${item.key}`);
-    let image = currentByKey[item.key]?.image;
-    if (file instanceof File && file.size > 0) {
-      const asset = await sanityWriteClient.assets.upload("image", file, { filename: file.name });
-      image = { _type: "image", asset: { _type: "reference", _ref: asset._id } };
+    let image;
+    try {
+      image = (await imageFromFormValue(item.assetId || formData.get(`file_${item.key}`))) || currentByKey[item.key]?.image;
+    } catch {
+      return badRequest("Datos inválidos.");
     }
     const altEs = item.altEs.trim();
     gallery.push({

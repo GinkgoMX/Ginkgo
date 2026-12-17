@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
+import { readJsonResponse, uploadFormImages } from "@/lib/client/imageUpload";
 
 const inputClasses =
   "w-full rounded-md border border-border bg-paper px-3 py-2 text-sm text-charcoal placeholder:text-muted focus:border-brand-600 focus:outline-none";
@@ -37,13 +38,15 @@ export default function InsightForm({ mode, id, initialValues }) {
     setStatus("sending");
     setErrorMessage("");
 
+    const formData = new FormData(e.target);
     try {
+      // The photo goes up first on its own (Vercel rejects bodies over 4.5 MB).
+      await uploadFormImages(formData, ["image"]);
       const res = await fetch(mode === "create" ? "/api/admin/insights" : `/api/admin/insights/${id}`, {
         method: mode === "create" ? "POST" : "PUT",
-        body: new FormData(e.target),
+        body: formData,
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "No se pudo guardar el artículo.");
+      await readJsonResponse(res, "No se pudo guardar el artículo.");
       router.push("/admin/insights");
       router.refresh();
     } catch (error) {

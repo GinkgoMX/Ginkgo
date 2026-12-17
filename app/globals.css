@@ -56,9 +56,13 @@ body {
   text-wrap: balance;
 }
 
-/* Body paragraphs avoid one-word last lines. */
+/* Body paragraphs avoid one-word last lines. pre-line keeps the line breaks
+   admins type into the CRM's text boxes (otherwise the browser folds them into
+   spaces and a formatted description reaches the site as one run-on block);
+   JSX's own source newlines never reach the DOM, so static copy is unaffected. */
 p {
   text-wrap: pretty;
+  white-space: pre-line;
 }
 
 ::selection {

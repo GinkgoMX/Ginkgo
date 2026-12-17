@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
+import { readJsonResponse, uploadFormImages } from "@/lib/client/imageUpload";
 
 // Google Maps touches the browser-only `google.maps` global as soon as it
 // renders — ssr:false is safe here since PropertyForm is already a Client
@@ -64,12 +65,13 @@ export default function PropertyForm({ mode, id, initialValues, regions }) {
     formData.set("customFields", JSON.stringify(customFields.filter((f) => f.label && f.value)));
 
     try {
+      // Photos go up one at a time first (Vercel rejects bodies over 4.5 MB).
+      await uploadFormImages(formData, ["image", "gallery"]);
       const res = await fetch(mode === "create" ? "/api/admin/properties" : `/api/admin/properties/${id}`, {
         method: mode === "create" ? "POST" : "PUT",
         body: formData,
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "No se pudo guardar la propiedad.");
+      await readJsonResponse(res, "No se pudo guardar la propiedad.");
       router.push("/admin/propiedades");
       router.refresh();
     } catch (error) {
@@ -189,6 +191,11 @@ export default function PropertyForm({ mode, id, initialValues, regions }) {
       </Section>
 
       <Section title="Descripciones">
+        <p className="-mb-1 text-xs text-muted md:col-span-2">
+          Los saltos de línea se respetan en el sitio. En las tarjetas de Inicio y Oportunidades, y en la portada de la
+          propiedad, se muestra solo el primer párrafo de la descripción breve; el resto aparece completo en la página de
+          la propiedad.
+        </p>
         <div className="md:col-span-2">
           <label className={labelClasses}>Descripción breve (ES)</label>
           <textarea

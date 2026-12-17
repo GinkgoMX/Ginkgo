@@ -11,6 +11,7 @@ import Eyebrow from "@/components/ui/Eyebrow";
 import Section from "@/components/ui/Section";
 import SectionHeader, { SUBHEADING_CLASSES } from "@/components/ui/SectionHeader";
 import DocumentList from "@/components/DocumentList";
+import { firstParagraph, remainingParagraphs } from "@/lib/text";
 import LeadFormA from "@/components/LeadFormA";
 
 export const revalidate = 60;
@@ -43,19 +44,22 @@ export default async function OpportunityDetailES({ params }) {
     ["Vocación", opportunity.vocation_es],
     ["Disponibilidad", opportunity.availability_es],
   ].filter(([, value]) => value);
+  // The hero shows the opening paragraph of the brief description; the rest of
+  // it (bullets, closing call) opens "La oportunidad" below, line breaks kept,
+  // instead of overflowing the hero and being cut off.
+  const briefLead = firstParagraph(opportunity.briefDescription_es);
+  const briefRest = remainingParagraphs(opportunity.briefDescription_es);
   const hasLocation = opportunity.distances_es.length > 0 || mapPoint.coordinates || opportunity.mapImage;
 
   return (
     <main className="bg-cream">
-      <section className="relative flex h-[50vh] min-h-[360px] items-center justify-center overflow-hidden">
+      <section className="relative flex min-h-[max(50vh,360px)] items-center justify-center overflow-hidden py-24">
         <Photo src={opportunity.heroImage} alt={opportunity.name_es} className="hero-media absolute inset-0" fallback="dark" priority />
         <div className="absolute inset-0 bg-charcoal/50" />
         <div className="hero-rise relative z-10 flex max-w-4xl flex-col items-center px-6 text-center">
           <Eyebrow className="justify-center text-white/80">Oportunidad de desarrollo</Eyebrow>
           <h1 className="mt-5 font-display text-5xl font-medium leading-[1.04] tracking-[-0.015em] text-white md:text-7xl">{opportunity.name_es}</h1>
-          {opportunity.briefDescription_es && (
-            <p className="mt-4 max-w-2xl text-lg leading-relaxed text-white/85">{opportunity.briefDescription_es}</p>
-          )}
+          {briefLead && <p className="mt-4 max-w-2xl text-lg leading-relaxed text-white/85">{briefLead}</p>}
           <Button href="#dossier" variant="light" className="mt-8">
             Solicitar información
           </Button>
@@ -98,10 +102,15 @@ export default async function OpportunityDetailES({ params }) {
               </div>
             )}
 
-            {opportunity.developmentPotential_es && (
+            {(briefRest || opportunity.developmentPotential_es) && (
               <div>
                 <h2 className={SUBHEADING_CLASSES}>La oportunidad</h2>
-                <p className="whitespace-pre-line text-lg leading-relaxed text-ink">{opportunity.developmentPotential_es}</p>
+                <div className="space-y-6">
+                  {briefRest && <p className="whitespace-pre-line text-lg leading-relaxed text-ink">{briefRest}</p>}
+                  {opportunity.developmentPotential_es && (
+                    <p className="whitespace-pre-line text-lg leading-relaxed text-ink">{opportunity.developmentPotential_es}</p>
+                  )}
+                </div>
               </div>
             )}
 

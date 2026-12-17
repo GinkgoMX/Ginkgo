@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
+import { readJsonResponse, uploadFormImages } from "@/lib/client/imageUpload";
 
 const inputClasses =
   "w-full rounded-md border border-border bg-paper px-3 py-2 text-sm text-charcoal placeholder:text-muted focus:border-brand-600 focus:outline-none";
@@ -55,12 +56,13 @@ export default function RegionForm({ mode, id, initialValues }) {
     formData.set("advantages", JSON.stringify(advantages.filter((a) => a.es && a.en)));
 
     try {
+      // Photos go up one at a time first (Vercel rejects bodies over 4.5 MB).
+      await uploadFormImages(formData, ["heroImage", "mapImage"]);
       const res = await fetch(mode === "create" ? "/api/admin/regions" : `/api/admin/regions/${id}`, {
         method: mode === "create" ? "POST" : "PUT",
         body: formData,
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "No se pudo guardar la región.");
+      await readJsonResponse(res, "No se pudo guardar la región.");
       router.push("/admin/regiones");
       router.refresh();
     } catch (error) {
@@ -109,6 +111,10 @@ export default function RegionForm({ mode, id, initialValues }) {
         <Field label="Descripción (EN)" full>
           <textarea name="description_en" rows={4} defaultValue={v.description_en} className={inputClasses} />
         </Field>
+        <p className="-mt-2 text-xs text-muted md:col-span-2">
+          Los saltos de línea se respetan. La tarjeta de la región en Inicio muestra el primer párrafo; la página de la
+          región muestra el texto completo.
+        </p>
       </Section>
 
       <Section title="Multimedia">

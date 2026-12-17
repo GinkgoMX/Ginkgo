@@ -5,6 +5,7 @@ import Photo from "../ui/Photo";
 import Section from "../ui/Section";
 import SectionHeader, { SectionBody } from "../ui/SectionHeader";
 import LeadModalButton from "../LeadModalButton";
+import { firstParagraph } from "@/lib/text";
 
 export default async function StrategicRegionsES() {
   const regions = (await getRegions()).map(toLegacyRegion);
@@ -23,9 +24,12 @@ export default async function StrategicRegionsES() {
           <Link
             key={region.slug}
             href={`/es/regiones/${region.slug}`}
-            className="group relative block aspect-[4/5] overflow-hidden rounded-xl bg-charcoal"
+            className="group relative flex aspect-[4/5] flex-col justify-end rounded-xl bg-charcoal"
           >
-            <div className="media-zoom absolute inset-0">
+            {/* The photo layer clips itself; the text sits in normal flow so a
+                longer description grows the card instead of being cut off
+                (aspect-ratio acts as a minimum height here). */}
+            <div className="media-zoom absolute inset-0 overflow-hidden rounded-xl">
               <Photo
                 src={region.heroImage}
                 alt={region.name_es}
@@ -34,14 +38,14 @@ export default async function StrategicRegionsES() {
                 sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"
               />
             </div>
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-charcoal/90 via-charcoal/30 to-transparent" />
-            <div className="absolute inset-x-0 bottom-0 p-7">
+            <div className="pointer-events-none absolute inset-0 rounded-xl bg-gradient-to-t from-charcoal/90 via-charcoal/30 to-transparent" />
+            <div className="relative p-7">
               <span className="block h-px w-8 bg-gold transition-all duration-700 ease-out-expo group-hover:w-14" aria-hidden="true" />
               <h3 className="mt-4 font-display text-3xl font-medium leading-[1.1] tracking-[-0.01em] text-white">
                 {region.name_es}
               </h3>
-              <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-white/70">
-                {region.description_es}
+              <p className="mt-2 text-sm leading-relaxed text-white/70">
+                {firstParagraph(region.description_es)}
               </p>
             </div>
           </Link>

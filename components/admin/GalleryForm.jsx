@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
+import { readJsonResponse, uploadImage } from "@/lib/client/imageUpload";
 
 const MAX_ITEMS = 6;
 const inputClasses =
@@ -67,7 +68,7 @@ export default function GalleryForm({ initialItems }) {
 
   function replaceFile(key, file) {
     if (!file) return;
-    update(key, { file, preview: previewOf(file) });
+    update(key, { file, assetId: null, preview: previewOf(file) });
   }
 
   function move(index, delta) {
@@ -89,17 +90,29 @@ export default function GalleryForm({ initialItems }) {
     e.preventDefault();
     setStatus("sending");
     setErrorMessage("");
-    const formData = new FormData();
-    formData.set(
-      "items",
-      JSON.stringify(items.map(({ key, altEs, altEn, link }) => ({ key, altEs, altEn, link })))
-    );
-    for (const item of items) if (item.file) formData.set(`file_${item.key}`, item.file);
-
     try {
+      // Each new photo is compressed and uploaded on its own first: sending
+      // them all in one request broke past Vercel's 4.5 MB body limit, so the
+      // gallery never reached the homepage. Then the list is saved as JSON.
+      // Check what the server would refuse before spending time on uploads.
+      items.forEach((item, index) => {
+        if (!item.altEs.trim()) throw new Error(`Imagen ${index + 1}: falta la descripción en español.`);
+      });
+      const payload = [];
+      for (const item of items) {
+        let assetId = item.assetId;
+        if (item.file && !assetId) {
+          assetId = await uploadImage(item.file);
+          // Remembered, so a retry after a later error doesn't upload it again.
+          const { key } = item;
+          setItems((list) => list.map((i) => (i.key === key ? { ...i, assetId } : i)));
+        }
+        payload.push({ key: item.key, altEs: item.altEs, altEn: item.altEn, link: item.link, assetId });
+      }
+      const formData = new FormData();
+      formData.set("items", JSON.stringify(payload));
       const res = await fetch("/api/admin/contenido/galeria", { method: "PUT", body: formData });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "No se pudo guardar la galería.");
+      await readJsonResponse(res, "No se pudo guardar la galería.");
       setStatus("saved");
       router.refresh();
     } catch (error) {

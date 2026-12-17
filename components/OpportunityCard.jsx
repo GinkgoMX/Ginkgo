@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Photo from "./ui/Photo";
+import { firstParagraph } from "@/lib/text";
 
 const COPY = {
   es: { surface: "Superficie", vocation: "Vocación", cta: "Conocer la oportunidad", href: (slug) => `/es/oportunidades/${slug}` },
@@ -17,7 +18,9 @@ export default function OpportunityCard({ op, locale = "es", showAdvantages = fa
   const t = COPY[locale] ?? COPY.es;
   const name = op[`name_${locale}`];
   const place = op[`city_${locale}`] || op[`regionName_${locale}`];
-  const brief = op[`briefDescription_${locale}`];
+  // Only the opening paragraph: long descriptions from the CRM used to be cut
+  // at three lines mid-sentence. The full text is on the property page.
+  const brief = firstParagraph(op[`briefDescription_${locale}`]);
   const vocation = op[`vocation_${locale}`];
   const advantages = showAdvantages ? (op[`advantages_${locale}`] || []).slice(0, 2) : [];
 
@@ -51,7 +54,7 @@ export default function OpportunityCard({ op, locale = "es", showAdvantages = fa
         <h3 className="font-display text-[1.7rem] font-medium leading-[1.12] tracking-[-0.01em] text-charcoal transition-colors duration-500 group-hover:text-brand-600">
           {name}
         </h3>
-        {brief && <p className="mt-3 line-clamp-3 text-sm leading-[1.75] text-ink">{brief}</p>}
+        {brief && <p className="mt-3 text-sm leading-[1.75] text-ink">{brief}</p>}
 
         {(op.surface || vocation) && (
           <dl className="mt-6 grid grid-cols-2 divide-x divide-border border-y border-border">
