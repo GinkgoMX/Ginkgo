@@ -64,7 +64,9 @@ export async function PUT(request) {
     if (item.assetId) {
       // validated (and turned into a reference) below
     } else if (hasFile) {
-      if (!file.type.startsWith("image/")) return badRequest(`Imagen ${position}: el archivo no es una imagen.`);
+      if (!file.type.startsWith("image/") || /hei[cf]/i.test(file.type)) {
+        return badRequest(`Imagen ${position}: usa una imagen JPEG, PNG o WebP.`);
+      }
       if (file.size > MAX_FILE_BYTES) return badRequest(`Imagen ${position}: el archivo pesa más de 10 MB.`);
     } else if (!currentByKey[item.key]?.image?.asset) {
       return badRequest(`Imagen ${position}: falta subir el archivo.`);
@@ -76,8 +78,8 @@ export async function PUT(request) {
     let image;
     try {
       image = (await imageFromFormValue(item.assetId || formData.get(`file_${item.key}`))) || currentByKey[item.key]?.image;
-    } catch {
-      return badRequest("Datos inválidos.");
+    } catch (error) {
+      return badRequest(error.message || "Datos inválidos.");
     }
     const altEs = item.altEs.trim();
     gallery.push({

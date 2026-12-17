@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
-import { readJsonResponse, uploadFormImages } from "@/lib/client/imageUpload";
+import { IMAGE_ACCEPT, readJsonResponse, uploadFormImages } from "@/lib/client/imageUpload";
 
 const inputClasses =
   "w-full rounded-md border border-border bg-paper px-3 py-2 text-sm text-charcoal placeholder:text-muted focus:border-brand-600 focus:outline-none";
@@ -119,11 +119,11 @@ export default function RegionForm({ mode, id, initialValues }) {
 
       <Section title="Multimedia">
         <Field label="Imagen principal">
-          <input type="file" name="heroImage" accept="image/*" className={inputClasses} />
+          <input type="file" name="heroImage" accept={IMAGE_ACCEPT} className={inputClasses} />
           {v.heroImage && <p className="mt-2 text-xs text-muted">Ya tiene una imagen — sube otra para reemplazarla.</p>}
         </Field>
         <Field label="Imagen de mapa">
-          <input type="file" name="mapImage" accept="image/*" className={inputClasses} />
+          <input type="file" name="mapImage" accept={IMAGE_ACCEPT} className={inputClasses} />
           {v.mapImage && <p className="mt-2 text-xs text-muted">Ya tiene una imagen — sube otra para reemplazarla.</p>}
         </Field>
       </Section>

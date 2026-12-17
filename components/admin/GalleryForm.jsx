@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
-import { readJsonResponse, uploadImage } from "@/lib/client/imageUpload";
+import { IMAGE_ACCEPT, compressImage, readJsonResponse, uploadImage } from "@/lib/client/imageUpload";
 
 const MAX_ITEMS = 6;
 const inputClasses =
@@ -49,12 +49,32 @@ export default function GalleryForm({ initialItems }) {
     setItems((list) => list.map((i) => (i.key === key ? { ...i, ...patch } : i)));
   }
 
-  function addFiles(fileList) {
-    setStatus("idle");
+  // Photos are prepared as soon as they're picked (HEIC converted to JPEG, big
+  // ones downscaled), so the preview shows exactly what will be uploaded —
+  // Chrome and Edge can't display a HEIC preview at all.
+  async function prepare(files) {
+    setStatus("preparing");
+    setErrorMessage("");
+    try {
+      const ready = [];
+      for (const file of files) ready.push(await compressImage(file));
+      setStatus("idle");
+      return ready;
+    } catch (error) {
+      setStatus("error");
+      setErrorMessage(error.message);
+      return null;
+    }
+  }
+
+  async function addFiles(fileList) {
     const files = Array.from(fileList || []).slice(0, MAX_ITEMS - items.length);
+    if (files.length === 0) return;
+    const ready = await prepare(files);
+    if (!ready) return;
     setItems((list) => [
       ...list,
-      ...files.map((file) => ({
+      ...ready.slice(0, MAX_ITEMS - list.length).map((file) => ({
         key: newKey(),
         altEs: "",
         altEn: "",
@@ -66,9 +86,13 @@ export default function GalleryForm({ initialItems }) {
     ]);
   }
 
-  function replaceFile(key, file) {
+  async function replaceFile(key, file) {
     if (!file) return;
-    update(key, { file, assetId: null, preview: previewOf(file) });
+    const ready = await prepare([file]);
+    if (!ready) return;
+    setItems((list) =>
+      list.map((i) => (i.key === key ? { ...i, file: ready[0], assetId: null, preview: previewOf(ready[0]) } : i))
+    );
   }
 
   function move(index, delta) {
@@ -136,7 +160,7 @@ export default function GalleryForm({ initialItems }) {
             <input
               ref={addInput}
               type="file"
-              accept="image/*"
+              accept={IMAGE_ACCEPT}
               multiple
               className="hidden"
               onChange={(e) => {
@@ -148,7 +172,7 @@ export default function GalleryForm({ initialItems }) {
               type="button"
               variant="outline"
               size="sm"
-              disabled={items.length >= MAX_ITEMS}
+              disabled={items.length >= MAX_ITEMS || status === "preparing"}
               onClick={() => addInput.current?.click()}
             >
               + Agregar imágenes
@@ -173,9 +197,12 @@ export default function GalleryForm({ initialItems }) {
                       Cambiar
                       <input
                         type="file"
-                        accept="image/*"
+                        accept={IMAGE_ACCEPT}
                         className="hidden"
-                        onChange={(e) => replaceFile(item.key, e.target.files?.[0])}
+                        onChange={(e) => {
+                          replaceFile(item.key, e.target.files?.[0]);
+                          e.target.value = "";
+                        }}
                       />
                     </label>
                   </div>
@@ -246,9 +273,10 @@ export default function GalleryForm({ initialItems }) {
         )}
 
         <div className="mt-6 flex items-center gap-4">
-          <Button type="submit" disabled={status === "sending"}>
+          <Button type="submit" disabled={status === "sending" || status === "preparing"}>
             {status === "sending" ? "Guardando..." : "Guardar galería"}
           </Button>
+          {status === "preparing" && <p className="text-sm text-muted">Preparando imágenes…</p>}
           {status === "saved" && <p className="text-sm text-brand-600">Galería guardada.</p>}
           {status === "error" && <p className="text-sm text-red-600">{errorMessage}</p>}
         </div>

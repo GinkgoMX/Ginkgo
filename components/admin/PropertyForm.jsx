@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
-import { readJsonResponse, uploadFormImages } from "@/lib/client/imageUpload";
+import { IMAGE_ACCEPT, readJsonResponse, uploadFormImages } from "@/lib/client/imageUpload";
 
 // Google Maps touches the browser-only `google.maps` global as soon as it
 // renders — ssr:false is safe here since PropertyForm is already a Client
@@ -177,11 +177,11 @@ export default function PropertyForm({ mode, id, initialValues, regions }) {
 
       <Section title="Multimedia">
         <Field label="Imagen principal">
-          <input type="file" name="image" accept="image/*" className={inputClasses} />
+          <input type="file" name="image" accept={IMAGE_ACCEPT} className={inputClasses} />
           {v.image && <p className="mt-2 text-xs text-muted">Ya tiene una imagen — sube otra para reemplazarla.</p>}
         </Field>
         <Field label="Galería (puedes seleccionar varias)">
-          <input type="file" name="gallery" accept="image/*" multiple className={inputClasses} />
+          <input type="file" name="gallery" accept={IMAGE_ACCEPT} multiple className={inputClasses} />
           {v.gallery?.length > 0 && (
             <p className="mt-2 text-xs text-muted">
               Ya tiene {v.gallery.length} imagen(es) — subir nuevas las reemplaza todas.

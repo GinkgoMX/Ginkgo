@@ -21,6 +21,14 @@ export async function POST(request) {
   if (!(file instanceof File) || file.size === 0) {
     return NextResponse.json({ error: "Falta el archivo." }, { status: 400 });
   }
+  // The CRM converts iPhone photos to JPEG before uploading; a raw HEIC that
+  // slips through would be unviewable in most browsers, so refuse it.
+  if (/hei[cf]/i.test(file.type) || /\.hei[cf]$/i.test(file.name)) {
+    return NextResponse.json(
+      { error: `"${file.name}" está en formato HEIC. Conviértela a JPEG antes de subirla.` },
+      { status: 400 }
+    );
+  }
   if (!file.type.startsWith("image/")) {
     return NextResponse.json({ error: `"${file.name}" no es una imagen.` }, { status: 400 });
   }

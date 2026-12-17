@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
-import { readJsonResponse, uploadFormImages } from "@/lib/client/imageUpload";
+import { IMAGE_ACCEPT, readJsonResponse, uploadFormImages } from "@/lib/client/imageUpload";
 
 const inputClasses =
   "w-full rounded-md border border-border bg-paper px-3 py-2 text-sm text-charcoal placeholder:text-muted focus:border-brand-600 focus:outline-none";
@@ -102,7 +102,7 @@ export default function InsightForm({ mode, id, initialValues }) {
 
       <Section title="Multimedia">
         <Field label="Imagen principal" full>
-          <input type="file" name="image" accept="image/*" className={inputClasses} />
+          <input type="file" name="image" accept={IMAGE_ACCEPT} className={inputClasses} />
           {v.image && <p className="mt-2 text-xs text-muted">Ya tiene una imagen — sube otra para reemplazarla.</p>}
         </Field>
       </Section>
