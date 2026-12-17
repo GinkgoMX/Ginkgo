@@ -35,7 +35,11 @@ export default async function LeadsPage() {
             </thead>
             <tbody>
               {leads.map((lead) => (
-                <tr key={lead._id} className="border-b border-border align-top last:border-0">
+                <tr
+                  key={lead._id}
+                  id={`lead-${lead._id}`}
+                  className="scroll-mt-24 border-b border-border align-top last:border-0 target:bg-brand-50"
+                >
                   <td className="px-6 py-4">
                     <p className="font-medium text-charcoal">
                       {lead.name} {lead.lastName || ""}
